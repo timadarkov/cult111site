@@ -1,4 +1,99 @@
 
+# CULT111 — E-commerce Backend API
+
+![Coverage](https://img.shields.io/badge/coverage-94%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-127%20passed-brightgreen)
+[![CI](https://github.com/timadarkov/cult111site/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timadarkov/cult111site/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?logo=pytest&logoColor=white)
+![Ruff](https://img.shields.io/badge/Ruff-261230?logo=ruff&logoColor=white)
+
+Asynchronous REST API powering CULT111, a live clothing store.
+The backend provides a public product catalog, a protected administrative
+API, JWT authentication, and cloud-based media storage.
+
+**Live website:** [store.cult111.com](https://store.cult111.com)
+
+**Health endpoint:** [cult111.com/health](https://cult111.com/health)
+
+## Key Engineering Highlights
+
+- Asynchronous database operations using SQLAlchemy 2.0 and asyncpg.
+- Layered architecture with separation of API, business logic, and data access.
+- RS256 JWT authentication with access and refresh tokens.
+- Role-based access control for administrative endpoints.
+- Direct image uploads to Cloudflare R2 using S3 pre-signed URLs.
+- Image validation based on MIME type and file size.
+- Blocking bcrypt and boto3 operations offloaded to worker threads
+  to avoid blocking the event loop.
+- PostgreSQL integration tests with transaction rollback and mocked R2 operations.
+- Automated CI/CD with GitHub Actions.
+- Docker-based deployment behind Nginx with HTTPS.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Client[Storefront / Admin Panel]
+    Nginx[Nginx Reverse Proxy]
+    API[FastAPI - API Layer]
+    Services[Service Layer]
+    Storage[Storage Layer]
+    DB[(PostgreSQL)]
+    R2[(Cloudflare R2)]
+
+    Client -->|HTTPS| Nginx
+    Nginx --> API
+    API --> Services
+    Services --> Storage
+    Storage --> DB
+    Storage --> R2
+    Client -.->|Pre-signed upload| R2
+```
+
+### Project Structure
+
+```text
+app/
+├── api/          # Public, admin and authentication endpoints
+├── services/     # Business logic
+├── storage/      # Database and object storage operations
+├── models/       # SQLAlchemy ORM models
+├── schemas/      # Pydantic schemas
+├── auth/         # Authentication and authorization
+└── core/         # Application configuration
+
+alembic/          # Database migrations
+deploy/           # Docker Compose and Nginx configuration
+scripts/          # Administrative utilities
+tests/            # Automated tests
+.github/          # CI/CD workflows
+```
+
+## Tech Stack
+
+| Category | Technologies |
+|---|---|
+| Language | Python 3.14 |
+| Backend | FastAPI, Pydantic, Uvicorn |
+| Database | PostgreSQL 17, SQLAlchemy 2.0, asyncpg |
+| Migrations | Alembic |
+| Authentication | PyJWT (RS256), bcrypt |
+| Object Storage | Cloudflare R2, S3, boto3 |
+| Rate Limiting | SlowAPI |
+| Testing | Pytest, pytest-asyncio, HTTPX |
+| Code Quality | Ruff |
+| Dependencies | Poetry |
+| Infrastructure | Docker Compose, Nginx, Let's Encrypt |
+| CI/CD | GitHub Actions |
+
+---
+
+
 ## Running with Docker Compose
 
 Unless stated otherwise, run the commands below from the `deploy/` directory.

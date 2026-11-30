@@ -65,3 +65,6 @@ uploads/
 *.pfx
 certs/
 /certbot/
+
+# Backup files
+*.bak
